@@ -26,6 +26,11 @@
   .about p{max-width:650px;margin:10px auto}
   .contact{padding:30px 20px;text-align:center;background:white}
   input,textarea{width:100%;max-width:500px;padding:12px;margin:8px auto;border:1px solid #ddd;border-radius:8px;display:block;font-size:16px}
+  .calc{padding:30px 20px;text-align:center;background:#fff7d6}
+  .calc-box{max-width:500px;margin:15px auto;background:white;padding:20px;border-radius:12px}
+  select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;font-size:16px;background:white;color:#111}
+  #prix{font-size:24px;font-weight:bold;color:#0a2a6b;margin:10px 0}
+  .note{font-size:13px;color:#555;margin-top:10px}
   footer{text-align:center;padding:15px;font-size:13px;color:#666}
 </style>
 </head>
@@ -65,10 +70,28 @@
 </section>
 
 <section class="about">
-  <h2 data-fr="Pourquoi moi ?" data-en="Why me?">Pourquoi moi ?</h2>
+  <h2 data-fr="Ma biographie" data-en="My biography">Ma biographie</h2>
   <p data-fr="Je m'appelle Amadou Telly Diallo, élève en Terminale S2 au lycée sénégalais de Banjul." data-en="My name is Amadou Telly Diallo, a final-year science student (Terminale S2) at the Senegalese high school in Banjul.">Je m'appelle Amadou Telly Diallo, élève en Terminale S2 au lycée sénégalais de Banjul.</p>
+  <p data-fr="J'ai étudié en Guinée jusqu'en classe de cinquième, puis je suis venu en Gambie pour continuer mes études à partir de la quatrième." data-en="I studied in Guinea up to 7th grade, then moved to The Gambia to continue my studies from 8th grade.">J'ai étudié en Guinée jusqu'en classe de cinquième, puis je suis venu en Gambie pour continuer mes études à partir de la quatrième.</p>
   <p data-fr="Ma passion pour l'informatique, les réseaux et les communications sans fil a commencé en Seconde S. Elle a pris le dessus sur mes rêves de devenir dentiste ou ingénieur en génie civil." data-en="My passion for computing, networks and wireless communications began in my first year of high school (Seconde S). It took over from my dreams of becoming a dentist or a civil engineer.">Ma passion pour l'informatique, les réseaux et les communications sans fil a commencé en Seconde S. Elle a pris le dessus sur mes rêves de devenir dentiste ou ingénieur en génie civil.</p>
   <p data-fr="Mon projet : aider les familles et les écoles de Banjul à avoir une connexion stable pour étudier et travailler." data-en="My project: help families and schools in Banjul get a stable connection to study and work.">Mon projet : aider les familles et les écoles de Banjul à avoir une connexion stable pour étudier et travailler.</p>
+</section>
+
+<section class="calc">
+  <h2 data-fr="💰 Estime ton prix" data-en="💰 Estimate your price">💰 Estime ton prix</h2>
+  <div class="calc-box">
+    <label for="service" data-fr="De quoi as-tu besoin ?" data-en="What do you need?">De quoi as-tu besoin ?</label>
+    <select id="service">
+      <option value="1500" data-mat="fibre" data-fr="Installation Fibre" data-en="Fibre installation">Installation Fibre</option>
+      <option value="0" data-mat="wifi" data-fr="Wi-Fi Maison et École" data-en="Home and School Wi-Fi">Wi-Fi Maison et École</option>
+      <option value="500" data-mat="lent" data-fr="Panne : connexion lente ou coupures" data-en="Fault: slow or dropping connection">Panne : connexion lente ou coupures</option>
+      <option value="500" data-mat="cable" data-fr="Panne : câblage" data-en="Fault: cabling">Panne : câblage</option>
+      <option value="500" data-mat="routeur" data-fr="Panne : routeur" data-en="Fault: router">Panne : routeur</option>
+    </select>
+    <p id="prix" aria-live="polite"></p>
+    <p id="materiel"></p>
+    <p class="note" data-fr="Estimation hors matériel. Le prix final dépend de la panne et il est confirmé après visite." data-en="Estimate without equipment. The final price depends on the fault and is confirmed after a visit.">Estimation hors matériel. Le prix final dépend de la panne et il est confirmé après visite.</p>
+  </div>
 </section>
 
 <section class="contact">
@@ -88,6 +111,23 @@
 const NUMERO = '220874112013';
 let langue = 'fr';
 
+const MATERIEL = {
+  fibre: ["Matériel possible : box du fournisseur, câble Ethernet.", "Possible equipment: provider box, Ethernet cable."],
+  wifi: ["Matériel possible : répéteur ou point d'accès Wi-Fi, câble Ethernet.", "Possible equipment: Wi-Fi repeater or access point, Ethernet cable."],
+  lent: ["Matériel possible : répéteur ou nouveau routeur, selon la cause.", "Possible equipment: repeater or new router, depending on the cause."],
+  cable: ["Matériel possible : câble Ethernet, prises RJ45.", "Possible equipment: Ethernet cable, RJ45 plugs."],
+  routeur: ["Matériel possible : nouveau routeur, seulement si l'ancien est défectueux.", "Possible equipment: new router, only if the old one is faulty."]
+};
+
+function calculer(){
+  const o = document.getElementById('service').selectedOptions[0];
+  const p = Number(o.value), i = langue === 'fr' ? 0 : 1;
+  document.getElementById('prix').textContent = p
+    ? ['À partir de ','From '][i] + p + ' D'
+    : ['Prix sur devis','Price on request'][i];
+  document.getElementById('materiel').textContent = MATERIEL[o.dataset.mat][i];
+}
+
 function setLang(lang){
   langue = lang;
   document.querySelectorAll('[data-fr]').forEach(el=>{
@@ -99,8 +139,11 @@ function setLang(lang){
   document.getElementById('btn-fr').classList.toggle('active', lang==='fr');
   document.getElementById('btn-en').classList.toggle('active', lang==='en');
   document.documentElement.lang = lang;
+  calculer();
 }
 
+document.getElementById('service').addEventListener('change', calculer);
+calculer();
 document.getElementById('wa').href = 'https://wa.me/' + NUMERO;
 
 document.getElementById('devis').addEventListener('submit', e=>{
