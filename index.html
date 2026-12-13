@@ -31,6 +31,10 @@
   select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;font-size:16px;background:white;color:#111}
   #prix{font-size:24px;font-weight:bold;color:#0a2a6b;margin:10px 0}
   .note{font-size:13px;color:#555;margin-top:10px}
+  .univers{padding:30px 16px;text-align:center}
+  .uv{max-width:500px;margin:10px auto}
+  .uv .card,.uv form{background:white;border-radius:12px;padding:16px;margin:12px 0}
+  .uv h3{color:#0a2a6b}
   footer{text-align:center;padding:15px;font-size:13px;color:#666}
 </style>
 </head>
@@ -50,6 +54,8 @@
   <p data-fr="Tu as des coupures Wi-Fi ? Ta fibre est lente ? Je t'aide à installer, configurer et réparer ton réseau, rapidement et à petit prix." data-en="Wi-Fi cuts? Slow fiber? I help you install, set up and fix your network, fast and at a low price.">Tu as des coupures Wi-Fi ? Ta fibre est lente ? Je t'aide à installer, configurer et réparer ton réseau, rapidement et à petit prix.</p>
   <a class="btn" id="wa" href="https://wa.me/220874112013" data-fr="📱 Me contacter sur WhatsApp" data-en="📱 Contact me on WhatsApp">📱 Me contacter sur WhatsApp</a>
 </section>
+
+<p style="text-align:center;padding:16px 16px 0"><a class="btn" href="#univers" data-fr="🚀 Découvrir Univers Gambia" data-en="🚀 Discover Univers Gambia">🚀 Découvrir Univers Gambia</a></p>
 
 <section class="services">
   <div class="card">
@@ -94,6 +100,31 @@
   </div>
 </section>
 
+<section class="univers" id="univers">
+  <h2 data-fr="🚀 Univers Gambia" data-en="🚀 Univers Gambia">🚀 Univers Gambia</h2>
+  <p data-fr="Première version : trouve un professionnel près de chez toi et contacte-le sur WhatsApp." data-en="First version: find a professional near you and contact them on WhatsApp.">Première version : trouve un professionnel près de chez toi et contacte-le sur WhatsApp.</p>
+  <div class="uv">
+    <input id="uv-recherche" type="search" placeholder="Rechercher un nom ou un métier" aria-label="Rechercher un nom ou un métier" data-fr-ph="Rechercher un nom ou un métier" data-en-ph="Search a name or a job">
+    <select id="uv-zone" aria-label="Zone">
+      <option value="" data-fr="Toutes les zones" data-en="All areas">Toutes les zones</option>
+      <option>Banjul</option><option>Bakau</option><option>Serrekunda</option><option>Sukuta</option>
+    </select>
+    <select id="uv-cat" aria-label="Catégorie / Category">
+      <option value="" data-fr="Toutes les catégories" data-en="All categories">Toutes les catégories</option>
+      <option value="reseau" data-fr="Wi-Fi et réseaux" data-en="Wi-Fi and networks">Wi-Fi et réseaux</option>
+      <option value="telephone" data-fr="Réparation de téléphones" data-en="Phone repair">Réparation de téléphones</option>
+    </select>
+    <div id="uv-liste"></div>
+    <form id="uv-inscription">
+      <h3 data-fr="Tu es un professionnel ?" data-en="Are you a professional?">Tu es un professionnel ?</h3>
+      <input id="uv-nom" required placeholder="Ton nom" aria-label="Ton nom" data-fr-ph="Ton nom" data-en-ph="Your name">
+      <input id="uv-metier" required placeholder="Ton métier" aria-label="Ton métier" data-fr-ph="Ton métier" data-en-ph="Your job">
+      <input id="uv-lieu" required placeholder="Ta zone" aria-label="Ta zone" data-fr-ph="Ta zone" data-en-ph="Your area">
+      <button class="btn" type="submit" data-fr="Demander à être ajouté" data-en="Ask to be listed">Demander à être ajouté</button>
+    </form>
+  </div>
+</section>
+
 <section class="contact">
   <h2 data-fr="Demande un devis gratuit" data-en="Ask for a free quote">Demande un devis gratuit</h2>
   <form id="devis">
@@ -128,6 +159,35 @@ function calculer(){
   document.getElementById('materiel').textContent = MATERIEL[o.dataset.mat][i];
 }
 
+// Univers Gambia : ajoute un professionnel SEULEMENT avec son accord.
+const PROS = [
+  {nom:'Amadou Telly Diallo', cat:'reseau', zones:['Banjul','Bakau','Serrekunda','Sukuta'], tel:NUMERO,
+   fr:'Technicien Wi-Fi et réseaux', en:'Wi-Fi and network technician'}
+];
+const $ = id => document.getElementById(id);
+
+function afficherPros(){
+  const mot = $('uv-recherche').value.trim().toLowerCase(), zone = $('uv-zone').value, cat = $('uv-cat').value;
+  const creer = (balise, texte, classe) => {
+    const e = document.createElement(balise);
+    e.textContent = texte;
+    if (classe) e.className = classe;
+    return e;
+  };
+  const cartes = PROS.filter(p =>
+    (!cat || p.cat === cat) && (!zone || p.zones.includes(zone)) &&
+    (p.nom + ' ' + p[langue]).toLowerCase().includes(mot)
+  ).map(p => {
+    const c = creer('div', '', 'card');
+    const a = creer('a', langue === 'fr' ? 'Contacter sur WhatsApp' : 'Contact on WhatsApp', 'btn');
+    a.href = 'https://wa.me/' + p.tel;
+    c.append(creer('h3', p.nom), creer('p', p[langue]), creer('p', '📍 ' + p.zones.join(', ')), a);
+    return c;
+  });
+  if (!cartes.length) cartes.push(creer('p', langue === 'fr' ? 'Aucun professionnel pour le moment.' : 'No professional yet.', 'card'));
+  $('uv-liste').replaceChildren(...cartes);
+}
+
 function setLang(lang){
   langue = lang;
   document.querySelectorAll('[data-fr]').forEach(el=>{
@@ -140,10 +200,20 @@ function setLang(lang){
   document.getElementById('btn-en').classList.toggle('active', lang==='en');
   document.documentElement.lang = lang;
   calculer();
+  afficherPros();
 }
 
 document.getElementById('service').addEventListener('change', calculer);
 calculer();
+afficherPros();
+['uv-zone','uv-cat'].forEach(id => $(id).addEventListener('change', afficherPros));
+$('uv-recherche').addEventListener('input', afficherPros);
+$('uv-inscription').addEventListener('submit', e => {
+  e.preventDefault();
+  const texte = [langue === 'fr' ? 'Bonjour, je veux rejoindre Univers Gambia.' : 'Hello, I want to join Univers Gambia.',
+    $('uv-nom').value, $('uv-metier').value, $('uv-lieu').value].join('\n');
+  location.href = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(texte);
+});
 document.getElementById('wa').href = 'https://wa.me/' + NUMERO;
 
 document.getElementById('devis').addEventListener('submit', e=>{
