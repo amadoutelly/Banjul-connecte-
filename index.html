@@ -101,8 +101,8 @@
 </section>
 
 <section class="univers" id="univers">
-  <h2 data-fr="🚀 Univers Gambia" data-en="🚀 Univers Gambia">🚀 Univers Gambia</h2>
-  <p data-fr="Première version : trouve un professionnel près de chez toi et contacte-le sur WhatsApp." data-en="First version: find a professional near you and contact them on WhatsApp.">Première version : trouve un professionnel près de chez toi et contacte-le sur WhatsApp.</p>
+  <h2 data-fr="🚀 Univers Gambia : SOS Confiance" data-en="🚀 Univers Gambia: SOS Trust">🚀 Univers Gambia : SOS Confiance</h2>
+  <p data-fr="Un problème ? Trouve un pro près de chez toi et vois le prix AVANT de le contacter. Première version : la liste vient de commencer." data-en="A problem? Find a pro near you and see the price BEFORE contacting them. First version: the list is just getting started.">Un problème ? Trouve un pro près de chez toi et vois le prix AVANT de le contacter. Première version : la liste vient de commencer.</p>
   <div class="uv">
     <input id="uv-recherche" type="search" placeholder="Rechercher un nom ou un métier" aria-label="Rechercher un nom ou un métier" data-fr-ph="Rechercher un nom ou un métier" data-en-ph="Search a name or a job">
     <select id="uv-zone" aria-label="Zone">
@@ -162,7 +162,8 @@ function calculer(){
 // Univers Gambia : ajoute un professionnel SEULEMENT avec son accord.
 const PROS = [
   {nom:'Amadou Telly Diallo', cat:'reseau', zones:['Banjul','Bakau','Serrekunda','Sukuta'], tel:NUMERO,
-   fr:'Technicien Wi-Fi et réseaux', en:'Wi-Fi and network technician'}
+   fr:'Technicien Wi-Fi et réseaux', en:'Wi-Fi and network technician',
+   prixFr:'Dépannage à partir de 500 D, installation fibre à partir de 1500 D (hors matériel)', prixEn:'Repairs from 500 D, fibre installation from 1500 D (equipment not included)'}
 ];
 const $ = id => document.getElementById(id);
 
@@ -181,7 +182,11 @@ function afficherPros(){
     const c = creer('div', '', 'card');
     const a = creer('a', langue === 'fr' ? 'Contacter sur WhatsApp' : 'Contact on WhatsApp', 'btn');
     a.href = 'https://wa.me/' + p.tel;
-    c.append(creer('h3', p.nom), creer('p', p[langue]), creer('p', '📍 ' + p.zones.join(', ')), a);
+    const appel = creer('a', langue === 'fr' ? '📞 Appeler' : '📞 Call', 'btn');
+    appel.href = 'tel:+' + p.tel;
+    appel.style.marginRight = '8px';
+    c.append(creer('h3', p.nom), creer('p', p[langue]), creer('p', '📍 ' + p.zones.join(', ')),
+      creer('p', '💰 ' + (langue === 'fr' ? p.prixFr : p.prixEn)), appel, a);
     return c;
   });
   if (!cartes.length) cartes.push(creer('p', langue === 'fr' ? 'Aucun professionnel pour le moment.' : 'No professional yet.', 'card'));
